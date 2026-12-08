@@ -10,7 +10,8 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip setuptools
+    && pip install --no-cache-dir --upgrade pip setuptools \
+    && rm -rf /usr/local/lib/python3.*/ensurepip/_bundled
 COPY requirements.txt .
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini .
