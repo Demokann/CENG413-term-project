@@ -1,0 +1,19 @@
+{% from "_badge.html" import badge with context %}
+<table>
+  <thead><tr><th>{{ t("run.title") }}</th><th>{{ t("dash.test_case") }}</th><th>{{ t("dash.requirement") }}</th><th>{{ t("dash.result") }}</th><th>{{ t("run.tester") }}</th><th>{{ t("dash.executed") }}</th></tr></thead>
+  <tbody>
+  {% for run in runs %}
+    {% set case = run.test_case %}
+    <tr>
+      <td class="id"><a href="/projects/{{ case.project_id }}/runs/{{ run.id }}">RUN-{{ run.id }}</a></td>
+      <td><a href="/projects/{{ case.project_id }}/tests/{{ case.id }}"><span class="ref">TC-{{ case.id }}</span> {{ case.title }}</a></td>
+      <td>{% for r in case.requirements %}<a class="ref" href="/projects/{{ case.project_id }}/requirements/{{ r.id }}">REQ-{{ r.id }}</a> {% endfor %}</td>
+      <td>{{ badge(run_status(run)) }}</td>
+      <td>{{ run.tester }}</td>
+      <td>{{ run.started_at.strftime("%d.%m.%Y %H:%M") }} UTC</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">{{ t("run.none") }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

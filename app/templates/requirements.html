@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_badge.html" import badge with context %}
+{% block content %}
+<h1>{{ t("nav.requirements") }}</h1>
+{% if not epics %}<p>{{ t("epic.first") }} <a href="/projects/{{ project.id }}/epics">{{ t("nav.epics") }}</a></p>
+{% elif not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/requirements/new">{{ t("req.new") }}</a></p>{% endif %}
+<form class="filters" method="get">
+  <div><label for="epic">{{ t("epic") }}</label>
+    <select id="epic" name="epic">
+      <option value="">{{ t("filter.all") }}</option>
+      {% for e in epics %}<option value="{{ e.id }}" {% if selected_epic == e.id|string %}selected{% endif %}>EP-{{ e.id }} {{ e.title }}</option>{% endfor %}
+    </select></div>
+  <div><label for="priority">{{ t("field.priority") }}</label>
+    <select id="priority" name="priority">
+      <option value="">{{ t("filter.all") }}</option>
+      {% with selected = selected_priority %}{% include "_priority_options.html" %}{% endwith %}
+    </select></div>
+  <div><label for="status">{{ t("field.status") }}</label>
+    <select id="status" name="status">
+      <option value="">{{ t("filter.all") }}</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ t("status." + s) }}</option>{% endfor %}
+    </select></div>
+  <div><label for="sprint">{{ t("nav.sprints") }}</label>
+    <select id="sprint" name="sprint">
+      <option value="">{{ t("filter.all") }}</option>
+      {% for s in sprints %}<option value="{{ s.id }}" {% if selected_sprint == s.id|string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select></div>
+  <button>{{ t("action.filter") }}</button>
+</form>
+<div id="live" hx-get="{{ request.url.path }}?{{ request.url.query }}" hx-trigger="every 4s" hx-select="#live" hx-swap="outerHTML">
+{% if requirements %}
+<table>
+  <thead><tr><th class="id">ID</th><th>{{ t("field.title") }}</th><th>{{ t("epic") }}</th><th>{{ t("field.priority") }}</th><th>{{ t("field.status") }}</th></tr></thead>
+  <tbody>
+  {% for r in requirements %}
+    <tr>
+      <td class="id">REQ-{{ r.id }}</td>
+      <td><a href="/projects/{{ project.id }}/requirements/{{ r.id }}">{{ r.title }}</a></td>
+      <td>{{ r.epic.title }}</td>
+      <td>{{ t("priority." + r.priority) }}</td>
+      <td>{{ badge(status_of(r)) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("req.none") }}</p>{% endif %}
+</div>
+{% endblock %}

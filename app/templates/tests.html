@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_badge.html" import badge with context %}
+{% block content %}
+<h1>{{ t("nav.tests") }}</h1>
+{% if not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/tests/new">{{ t("test.new") }}</a></p>{% endif %}
+{% if test_cases %}
+<table>
+  <thead><tr><th class="id">ID</th><th>{{ t("field.title") }}</th><th>{{ t("test.linked_reqs") }}</th><th>{{ t("step.title") }}</th><th>{{ t("field.status") }}</th></tr></thead>
+  <tbody>
+  {% for tc in test_cases %}
+    <tr>
+      <td class="id">TC-{{ tc.id }}</td>
+      <td><a href="/projects/{{ project.id }}/tests/{{ tc.id }}">{{ tc.title }}</a></td>
+      <td>{% for r in tc.requirements %}<a class="ref" href="/projects/{{ project.id }}/requirements/{{ r.id }}">REQ-{{ r.id }}</a> {% endfor %}</td>
+      <td>{{ tc.steps|length }}</td>
+      <td>{{ badge(case_status(tc)) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("test.none") }}</p>{% endif %}
+{% endblock %}

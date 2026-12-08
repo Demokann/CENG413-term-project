@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_badge.html" import badge with context %}
+{% block content %}
+<h1><span class="id">TC-{{ test_case.id }}</span> {{ test_case.title }}</h1>
+{% if not project.archived %}
+<div class="toolbar">
+  <a class="button" href="/projects/{{ project.id }}/tests/{{ test_case.id }}/edit">{{ t("action.edit") }}</a>
+  <form method="post" action="/projects/{{ project.id }}/tests/{{ test_case.id }}/copy"><button>{{ t("test.copy") }}</button></form>
+</div>
+{% endif %}
+<p>{{ t("field.status") }}: {{ badge(case_status(test_case)) }}</p>
+<p class="pre">{{ test_case.description }}</p>
+<h2>{{ t("test.linked_reqs") }}</h2>
+<ul>{% for r in test_case.requirements %}<li><a href="/projects/{{ project.id }}/requirements/{{ r.id }}"><span class="ref">REQ-{{ r.id }}</span> {{ r.title }}</a></li>{% endfor %}</ul>
+<h2>{{ t("step.title") }}</h2>
+{% include "_steps.html" %}
+<h2>{{ t("run.history") }}</h2>
+{% if not project.archived %}
+  {% if test_case.steps %}
+  <form class="inline" method="post" action="/projects/{{ project.id }}/tests/{{ test_case.id }}/runs">
+    <label for="tester">{{ t("run.tester") }}</label>
+    <input id="tester" name="tester" maxlength="100" required>
+    <button class="primary">{{ t("run.start") }}</button>
+  </form>
+  {% else %}<p class="muted">{{ t("run.need_steps") }}</p>{% endif %}
+{% endif %}
+{% with runs = test_case.runs|reverse|list %}{% include "_runs.html" %}{% endwith %}
+{% endblock %}

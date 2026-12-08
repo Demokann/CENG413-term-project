@@ -1,0 +1,11 @@
+.git
+.env*
+.local.env
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.vibehub/samples/
+*.md
+tests/

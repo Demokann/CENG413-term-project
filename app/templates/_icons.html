@@ -1,0 +1,12 @@
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{%- if name == "dashboard" %}<path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/>
+{%- elif name == "projects" %}<path d="M3 6h6l2 2h10v11H3z"/>
+{%- elif name == "epics" %}<path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/>
+{%- elif name == "requirements" %}<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/>
+{%- elif name == "sprints" %}<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>
+{%- elif name == "tests" %}<path d="M9 3h6M10 3v6l-6 11h16l-6-11V3M7 15h10"/>
+{%- elif name == "board" %}<path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/>
+{%- elif name == "results" %}<path d="M4 4h16v16H4zM8 12l3 3 5-6"/>
+{%- endif %}</svg>
+{%- endmacro %}

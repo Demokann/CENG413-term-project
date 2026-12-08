@@ -32,14 +32,18 @@ probes, lost data, or duplicate side effects after a deploy.
 
 ## Project — must
 
-- (fill)
+- Every write goes through `writable_project` (archived projects are read-only)
+- Rows are looked up within their project (no cross-project access by id)
+- Status derivation stays in pure functions (`app/status.py`); status is never stored
+- Live updates use htmx polling; no in-memory state or pub/sub
 
 ## Project — must not
 
 - Commit secrets (`.env`, `.local.env`, keys, tokens) or embed them in git remotes or docs
 - Treat local or AI Workspace file edits as a platform deploy
 - Treat `.vibehub/samples/` as the deployable application
+- Add inline scripts or styles (blocked by the Content-Security-Policy)
 
 ## Non-goals (for now)
 
-- (fill)
+- CSS frameworks, CDNs, web fonts, dark theme

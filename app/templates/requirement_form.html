@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("req.edit") if requirement else t("req.new") }}</h1>
+{% if not epics %}<p>{{ t("epic.first") }}</p>{% else %}
+{% if error %}<p class="error" role="alert">{{ t("error.required") }}</p>{% endif %}
+<form class="stacked" method="post" action="/projects/{{ project.id }}/requirements{% if requirement %}/{{ requirement.id }}/edit{% endif %}">
+  <label for="epic_id">{{ t("epic") }}</label>
+  <select id="epic_id" name="epic_id" required>
+    {% for e in epics %}<option value="{{ e.id }}" {% if values.epic_id == e.id %}selected{% endif %}>EP-{{ e.id }} {{ e.title }}</option>{% endfor %}
+  </select>
+  <label for="title">{{ t("field.title") }}</label>
+  <input id="title" name="title" maxlength="200" required value="{{ values.title }}">
+  <label for="description">{{ t("field.description") }}</label>
+  <textarea id="description" name="description" rows="3">{{ values.description }}</textarea>
+  <label for="acceptance_criteria">{{ t("req.criteria") }}</label>
+  <textarea id="acceptance_criteria" name="acceptance_criteria" rows="5" required>{{ values.acceptance_criteria }}</textarea>
+  <label for="priority">{{ t("field.priority") }}</label>
+  <select id="priority" name="priority">{% with selected = values.priority %}{% include "_priority_options.html" %}{% endwith %}</select>
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/projects/{{ project.id }}/requirements">{{ t("action.cancel") }}</a></p>
+</form>
+{% endif %}
+{% endblock %}

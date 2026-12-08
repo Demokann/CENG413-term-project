@@ -1,0 +1,50 @@
+{% set base = "/projects/%d/tests/%d/steps" % (project.id, test_case.id) %}
+<div id="steps" hx-target="this" hx-swap="outerHTML">
+{% if test_case.steps %}
+<table>
+  <thead><tr><th class="id">#</th><th>{{ t("step.action") }}</th><th>{{ t("step.expected") }}</th><th>{{ t("action.actions") }}</th></tr></thead>
+  <tbody>
+  {% for step in test_case.steps %}
+    <tr>
+      <td class="id">{{ step.position }}</td>
+      {% if edit_id == step.id and not project.archived %}
+      <td colspan="3">
+        <form class="stacked" method="post" action="{{ base }}/{{ step.id }}" hx-post="{{ base }}/{{ step.id }}">
+          <label for="action-{{ step.id }}">{{ t("step.action") }}</label>
+          <textarea id="action-{{ step.id }}" name="action" rows="2" required>{{ step.action }}</textarea>
+          <label for="expected-{{ step.id }}">{{ t("step.expected") }}</label>
+          <textarea id="expected-{{ step.id }}" name="expected" rows="2" required>{{ step.expected }}</textarea>
+          <p><button>{{ t("action.save") }}</button> <a href="/projects/{{ project.id }}/tests/{{ test_case.id }}" hx-get="{{ base }}">{{ t("action.cancel") }}</a></p>
+        </form>
+      </td>
+      {% else %}
+      <td class="pre">{{ step.action }}</td>
+      <td class="pre">{{ step.expected }}</td>
+      <td class="actions">
+        {% if not project.archived %}
+        {% for direction, symbol, off in [("up", "↑", loop.first), ("down", "↓", loop.last)] %}
+        <form method="post" action="{{ base }}/{{ step.id }}/move" hx-post="{{ base }}/{{ step.id }}/move">
+          <input type="hidden" name="direction" value="{{ direction }}">
+          <button aria-label="{{ t('step.' + direction) }}" title="{{ t('step.' + direction) }}" {% if off %}disabled{% endif %}>{{ symbol }}</button>
+        </form>
+        {% endfor %}
+        <a href="{{ base }}?edit={{ step.id }}" hx-get="{{ base }}?edit={{ step.id }}">{{ t("action.edit") }}</a>
+        <form method="post" action="{{ base }}/{{ step.id }}/delete" hx-post="{{ base }}/{{ step.id }}/delete"><button>{{ t("action.delete") }}</button></form>
+        {% endif %}
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("step.none") }}</p>{% endif %}
+{% if not project.archived %}
+<form class="stacked" method="post" action="{{ base }}" hx-post="{{ base }}">
+  <label for="new-action">{{ t("step.action") }}</label>
+  <textarea id="new-action" name="action" rows="2" required></textarea>
+  <label for="new-expected">{{ t("step.expected") }}</label>
+  <textarea id="new-expected" name="expected" rows="2" required></textarea>
+  <p><button class="primary">{{ t("step.add") }}</button></p>
+</form>
+{% endif %}
+</div>

@@ -1,0 +1,57 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
+  <title>TraceBoard</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">{{ t("nav.skip") }}</a>
+  {% set path = request.url.path %}
+  {% set current = project or (all_projects[0] if all_projects else none) %}
+  {% set base = "/projects/%d" % current.id if current else "" %}
+  {% macro item(name, href, label, active) -%}
+    <a href="{{ href }}" {% if active %}aria-current="page"{% endif %}>{{ icon(name) }}<span>{{ label }}</span></a>
+  {%- endmacro %}
+  <div class="layout">
+    <div class="sidebar">
+      <a class="brand" href="/dashboard"><span class="logo">{{ icon("results") }}</span>TraceBoard</a>
+      <nav aria-label="TraceBoard">
+        {{ item("dashboard", "/dashboard", t("nav.dashboard"), path == "/dashboard") }}
+        {{ item("projects", "/", t("nav.projects"), path == "/" or path == "/projects/new" or (project and path == base ~ "/edit")) }}
+        {{ item("epics", base ~ "/epics" if current else "/", t("nav.epics"), "/epics" in path) }}
+        {{ item("requirements", base ~ "/requirements" if current else "/", t("nav.requirements"), "/requirements" in path) }}
+        {{ item("sprints", base ~ "/sprints" if current else "/", t("nav.sprints"), "/sprints" in path) }}
+        {{ item("board", base ~ "/board" if current else "/", t("nav.board"), "/board" in path) }}
+        {{ item("tests", base ~ "/tests" if current else "/", t("nav.tests"), "/tests" in path and "/runs" not in path) }}
+        {{ item("results", base ~ "/results" if current else "/", t("nav.results"), "/results" in path or "/runs/" in path) }}
+      </nav>
+    </div>
+    <div class="page">
+      <header class="topbar">
+        {% if all_projects %}
+        <form action="/go" method="get" class="inline">
+          <label for="project-select">{{ t("project.select") }}</label>
+          <select id="project-select" name="project_id" required>
+            <option value="">{{ t("project.choose") }}</option>
+            {% for p in all_projects %}
+            <option value="{{ p.id }}" {% if project and project.id == p.id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+          <button>{{ t("project.go") }}</button>
+        </form>
+        {% endif %}
+        <span class="langs"><a href="?lang=tr" lang="tr">TR</a><a href="?lang=en" lang="en">EN</a></span>
+      </header>
+      <main id="content">
+        {% if project and project.archived %}<p class="notice">{{ t("project.readonly") }}</p>{% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

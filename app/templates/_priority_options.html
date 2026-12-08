@@ -1,0 +1,1 @@
+{% for p in priorities %}<option value="{{ p }}" {% if selected == p %}selected{% endif %}>{{ t("priority." + p) }}</option>{% endfor %}

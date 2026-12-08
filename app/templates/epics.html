@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("nav.epics") }}</h1>
+<p>{{ project.name }}{% if not project.archived %} · <a href="/projects/{{ project.id }}/edit">{{ t("project.edit") }}</a>{% endif %}</p>
+{% if not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/epics/new">{{ t("epic.new") }}</a></p>{% endif %}
+{% if epics %}
+<table>
+  <thead><tr><th class="id">ID</th><th>{{ t("field.title") }}</th><th>{{ t("field.priority") }}</th><th>{{ t("nav.requirements") }}</th><th>{{ t("action.actions") }}</th></tr></thead>
+  <tbody>
+  {% for epic in epics %}
+    <tr>
+      <td class="id">EP-{{ epic.id }}</td>
+      <td>{{ epic.title }}<div class="muted pre">{{ epic.description }}</div></td>
+      <td>{{ t("priority." + epic.priority) }}</td>
+      <td><a href="/projects/{{ project.id }}/requirements?epic={{ epic.id }}">{{ epic.requirements|length }}</a></td>
+      <td>{% if not project.archived %}<a href="/projects/{{ project.id }}/epics/{{ epic.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("epic.none") }}</p>{% endif %}
+{% endblock %}

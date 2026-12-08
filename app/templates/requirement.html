@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_badge.html" import badge with context %}
+{% block content %}
+<h1><span class="id">REQ-{{ requirement.id }}</span> {{ requirement.title }}</h1>
+<p class="muted">{{ t("epic") }}: EP-{{ requirement.epic.id }} {{ requirement.epic.title }} · {{ t("field.priority") }}: {{ t("priority." + requirement.priority) }}</p>
+{% if not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/requirements/{{ requirement.id }}/edit">{{ t("action.edit") }}</a></p>{% endif %}
+<p class="pre">{{ requirement.description }}</p>
+<h2>{{ t("req.criteria") }}</h2>
+<p class="pre">{{ requirement.acceptance_criteria }}</p>
+<h2>{{ t("req.linked_tests") }}</h2>
+<div id="live" hx-get="/projects/{{ project.id }}/requirements/{{ requirement.id }}" hx-trigger="every 4s" hx-select="#live" hx-swap="outerHTML">
+<p>{{ t("field.status") }}: {{ badge(status_of(requirement)) }}</p>
+{% if requirement.test_cases %}
+<table>
+  <thead><tr><th>{{ t("dash.test_case") }}</th><th>{{ t("run.latest") }}</th><th>{{ t("dash.executed") }}</th></tr></thead>
+  <tbody>
+  {% for tc in requirement.test_cases %}
+    <tr>
+      <td><a href="/projects/{{ project.id }}/tests/{{ tc.id }}"><span class="ref">TC-{{ tc.id }}</span> {{ tc.title }}</a></td>
+      <td>{{ badge(case_status(tc)) }}</td>
+      <td>{% if tc.runs %}<a href="/projects/{{ project.id }}/runs/{{ tc.runs[-1].id }}">{{ tc.runs[-1].started_at.strftime("%d.%m.%Y %H:%M") }} UTC</a>{% else %}-{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("test.none") }}</p>{% endif %}
+</div>
+{% if not project.archived %}<p><a href="/projects/{{ project.id }}/tests/new?requirement={{ requirement.id }}">{{ t("test.new") }}</a></p>{% endif %}
+{% endblock %}

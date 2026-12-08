@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("sprint.new") }}</h1>
+{% if error %}<p class="error" role="alert">{{ t(error) }}</p>{% endif %}
+<form class="stacked" method="post" action="/projects/{{ project.id }}/sprints">
+  <label for="name">{{ t("sprint.name") }}</label>
+  <input id="name" name="name" maxlength="200" required value="{{ values.name }}">
+  <label for="goal">{{ t("sprint.goal") }}</label>
+  <textarea id="goal" name="goal" rows="3">{{ values.goal }}</textarea>
+  <label for="start_date">{{ t("sprint.start") }}</label>
+  <input id="start_date" type="date" name="start_date" required value="{{ values.start_date }}">
+  <label for="end_date">{{ t("sprint.end") }}</label>
+  <input id="end_date" type="date" name="end_date" required value="{{ values.end_date }}">
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/projects/{{ project.id }}/sprints">{{ t("action.cancel") }}</a></p>
+</form>
+{% endblock %}

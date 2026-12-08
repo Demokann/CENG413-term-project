@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("nav.projects") }}</h1>
+<p class="muted">{{ t("app.tagline") }}</p>
+<p class="toolbar">
+  <a class="button primary" href="/projects/new">{{ t("project.new") }}</a>
+  {% if show_archived %}<a href="/">{{ t("project.hide_archived") }}</a>
+  {% else %}<a href="/?archived=true">{{ t("project.show_archived") }}</a>{% endif %}
+</p>
+{% if projects %}
+<table>
+  <thead><tr><th>{{ t("project.name") }}</th><th>{{ t("field.description") }}</th><th>{{ t("action.actions") }}</th></tr></thead>
+  <tbody>
+  {% for p in projects %}
+    <tr>
+      <td><a href="/projects/{{ p.id }}/epics">{{ p.name }}</a>{% if p.archived %} <span class="badge">{{ t("project.archived") }}</span>{% endif %}</td>
+      <td>{{ p.description }}</td>
+      <td>{% if not p.archived %}<a href="/projects/{{ p.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>{{ t("project.none") }}</p>{% endif %}
+{% endblock %}

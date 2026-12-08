@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("project.edit") if project else t("project.new") }}</h1>
+{% if error %}<p class="error" role="alert">{{ t("error.required") }}</p>{% endif %}
+<form class="stacked" method="post" action="{{ '/projects/%d/edit' % project.id if project else '/projects' }}">
+  <label for="name">{{ t("project.name") }}</label>
+  <input id="name" name="name" maxlength="200" required value="{{ values.name }}">
+  <label for="description">{{ t("field.description") }}</label>
+  <textarea id="description" name="description" rows="3">{{ values.description }}</textarea>
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/">{{ t("action.cancel") }}</a></p>
+</form>
+{% if project %}
+<h2>{{ t("project.archive") }}</h2>
+<form class="stacked" method="post" action="/projects/{{ project.id }}/archive">
+  <label class="check"><input type="checkbox" name="confirm" value="yes" required> {{ t("project.archive_confirm") }}</label>
+  <p><button>{{ t("project.archive") }}</button></p>
+</form>
+{% endif %}
+{% endblock %}

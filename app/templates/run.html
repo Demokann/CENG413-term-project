@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_badge.html" import badge with context %}
+{% block content %}
+{% set case = run.test_case %}
+<h1><span class="id">RUN-{{ run.id }}</span> {{ case.title }}</h1>
+<p class="muted"><a href="/projects/{{ project.id }}/tests/{{ case.id }}">TC-{{ case.id }}</a>, {{ run.tester }}, {{ run.started_at.strftime("%d.%m.%Y %H:%M") }} UTC</p>
+<p id="run-status">{{ t("run.status") }}: {{ badge(run_status(run)) }}</p>
+{% if not latest %}<p class="notice">{{ t("run.old") }}</p>{% endif %}
+<table>
+  <thead><tr><th class="id">#</th><th>{{ t("step.action") }}</th><th>{{ t("step.expected") }}</th><th>{{ t("dash.result") }}</th>{% if editable %}<th>{{ t("run.set") }}</th>{% else %}<th>{{ t("run.comment") }}</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for row in run.results %}
+    <tr>
+      <td class="id">{{ row.position }}</td>
+      <td class="pre">{{ row.action }}</td>
+      <td class="pre">{{ row.expected }}</td>
+      <td id="saved-{{ row.id }}">{{ badge(row.result) }}</td>
+      {% if editable %}
+      <td>
+        {% set url = "/projects/%d/runs/%d/results/%d" % (project.id, run.id, row.id) %}
+        <form class="inline" method="post" action="{{ url }}" hx-post="{{ url }}" hx-target="#run-status" hx-select="#run-status" hx-swap="outerHTML" hx-select-oob="#saved-{{ row.id }}">
+          <select name="result" aria-label="{{ t('dash.result') }} {{ row.position }}">
+            {% for value in step_results %}<option value="{{ value }}" {% if row.result == value %}selected{% endif %}>{{ t("status." + value) }}</option>{% endfor %}
+          </select>
+          <input name="comment" value="{{ row.comment }}" aria-label="{{ t('run.comment') }} {{ row.position }}" placeholder="{{ t('run.comment') }}">
+          <button>{{ t("action.save") }}</button>
+        </form>
+      </td>
+      {% else %}<td class="pre">{{ row.comment }}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

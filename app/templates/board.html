@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("nav.board") }}</h1>
+{% if not selected %}
+<p>{{ t("sprint.none") }} <a href="/projects/{{ project.id }}/sprints">{{ t("nav.sprints") }}</a></p>
+{% else %}
+<form class="filters" method="get">
+  <div><label for="sprint">{{ t("nav.sprints") }}</label>
+    <select id="sprint" name="sprint">{% for s in sprints %}<option value="{{ s.id }}" {% if s.id == selected.id %}selected{% endif %}>{{ s.name }} ({{ t("state." + s.state) }})</option>{% endfor %}</select></div>
+  <button>{{ t("project.go") }}</button>
+</form>
+<div id="live" class="board" hx-get="/projects/{{ project.id }}/board?sprint={{ selected.id }}" hx-trigger="every 4s" hx-select="#live" hx-swap="outerHTML">
+  {% for status, cards in columns.items() %}
+  <section class="column column-{{ status }}">
+    <h2><span class="status status-{{ status }}">{{ t("status." + status) }}</span> {{ cards|length }}</h2>
+    {% for r in cards %}
+    <a class="card" href="/projects/{{ project.id }}/requirements/{{ r.id }}">
+      <span class="ref">REQ-{{ r.id }}</span> {{ r.title }}
+      <small>{{ t("priority." + r.priority) }}</small>
+    </a>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

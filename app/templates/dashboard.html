@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<h1>{{ t("nav.dashboard") }}</h1>
+<p class="muted">{{ t("dash.subtitle") }}</p>
+
+<div id="live" hx-get="/dashboard" hx-trigger="every 5s" hx-select="#live" hx-swap="outerHTML">
+<ul class="stats">
+  {% for key, name in [("projects", "projects"), ("epics", "epics"), ("requirements", "requirements"), ("tests", "tests")] %}
+  <li class="card stat">
+    <span class="tile tile-{{ name }}">{{ icon(name) }}</span>
+    <span><strong>{{ counts[key] }}</strong>{{ t("nav." + name) }}</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="panels">
+  <section class="card">
+    <h2>{{ t("dash.progress") }}</h2>
+    <div class="progress">
+      <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="{{ percent.verified }}% {{ t('status.verified') }}">
+        <circle class="ring" cx="21" cy="21" r="15.9155"/>
+        {% if percent.verified %}<circle class="arc-verified" cx="21" cy="21" r="15.9155" stroke-dasharray="{{ percent.verified }} {{ 100 - percent.verified }}" stroke-dashoffset="25"/>{% endif %}
+        {% if percent.failed %}<circle class="arc-failed" cx="21" cy="21" r="15.9155" stroke-dasharray="{{ percent.failed }} {{ 100 - percent.failed }}" stroke-dashoffset="{{ 125 - percent.verified }}"/>{% endif %}
+        <text x="21" y="21" class="big">{{ percent.verified }}%</text>
+        <text x="21" y="26.5">{{ t("status.verified") }}</text>
+      </svg>
+      <dl class="legend">
+        {% for s in ["verified", "failed", "waiting"] %}
+        <div><dt class="{{ s }}">{{ t("status." + s) }}</dt><dd>{{ by_status[s] }} ({{ percent[s] }}%)</dd></div>
+        {% endfor %}
+      </dl>
+    </div>
+  </section>
+  <section class="card">
+    <h2>{{ t("dash.sprints") }}</h2>
+    {% for sprint, done in progress %}
+    <div class="sprint-row">
+      <a href="/projects/{{ sprint.project_id }}/sprints/{{ sprint.id }}">{{ sprint.name }}</a>
+      <progress max="100" value="{{ done }}" aria-label="{{ sprint.name }}"></progress>
+      <span>{{ done }}%</span>
+    </div>
+    {% else %}<p class="empty">{{ t("sprint.none") }}</p>{% endfor %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>{{ t("dash.results") }}</h2>
+  {% include "_runs.html" %}
+</section>
+</div>
+{% endblock %}

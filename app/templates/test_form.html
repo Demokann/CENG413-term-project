@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("test.edit") if test_case else t("test.new") }}</h1>
+{% if error %}<p class="error" role="alert">{{ t("error.required") }}</p>{% endif %}
+<form class="stacked" method="post" action="/projects/{{ project.id }}/tests{% if test_case %}/{{ test_case.id }}/edit{% endif %}">
+  <label for="title">{{ t("field.title") }}</label>
+  <input id="title" name="title" maxlength="200" required value="{{ values.title }}">
+  <label for="description">{{ t("field.description") }}</label>
+  <textarea id="description" name="description" rows="3">{{ values.description }}</textarea>
+  <fieldset>
+    <legend>{{ t("test.linked_reqs") }}</legend>
+    {% for r in requirements %}
+    <label class="check"><input type="checkbox" name="requirement_ids" value="{{ r.id }}" {% if r.id in values.requirement_ids %}checked{% endif %}> REQ-{{ r.id }} {{ r.title }}</label>
+    {% else %}<p>{{ t("req.none") }}</p>{% endfor %}
+  </fieldset>
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/projects/{{ project.id }}/tests">{{ t("action.cancel") }}</a></p>
+</form>
+{% endblock %}

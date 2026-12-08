@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("epic.edit") if epic else t("epic.new") }}</h1>
+{% if error %}<p class="error" role="alert">{{ t("error.required") }}</p>{% endif %}
+<form class="stacked" method="post" action="/projects/{{ project.id }}/epics{% if epic %}/{{ epic.id }}/edit{% endif %}">
+  <label for="title">{{ t("field.title") }}</label>
+  <input id="title" name="title" maxlength="200" required value="{{ values.title }}">
+  <label for="description">{{ t("field.description") }}</label>
+  <textarea id="description" name="description" rows="3">{{ values.description }}</textarea>
+  <label for="priority">{{ t("field.priority") }}</label>
+  <select id="priority" name="priority">{% with selected = values.priority %}{% include "_priority_options.html" %}{% endwith %}</select>
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/projects/{{ project.id }}/epics">{{ t("action.cancel") }}</a></p>
+</form>
+{% endblock %}
