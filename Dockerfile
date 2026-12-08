@@ -2,16 +2,20 @@ FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7af
 WORKDIR /app
 COPY requirements.txt .
 RUN python -m venv /app/.venv \
-    && /app/.venv/bin/pip install --no-cache-dir --upgrade pip setuptools \
-    && /app/.venv/bin/pip install --no-cache-dir -r requirements.txt
+    && /app/.venv/bin/pip install --no-cache-dir -r requirements.txt \
+    && rm -rf /app/.venv/lib/python3.*/site-packages/pip* \
+              /app/.venv/lib/python3.*/site-packages/setuptools* \
+              /app/.venv/bin/pip*
 
 FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip setuptools \
-    && rm -rf /usr/local/lib/python3.*/ensurepip/_bundled
+    && rm -rf /usr/local/lib/python3.*/site-packages/pip* \
+              /usr/local/lib/python3.*/site-packages/setuptools* \
+              /usr/local/lib/python3.*/ensurepip \
+              /usr/local/bin/pip*
 COPY requirements.txt .
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini .
