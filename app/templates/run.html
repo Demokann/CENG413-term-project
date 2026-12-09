@@ -2,7 +2,8 @@
 {% from "_badge.html" import badge with context %}
 {% block content %}
 {% set case = run.test_case %}
-<h1><span class="id">RUN-{{ run.id }}</span> {{ case.title }}</h1>
+{% set editable = editable and can("run.write") %}
+<h1><span class="id">RUN-{{ run.id }}</span> {{ case.title }}{% if not can("run.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
 <p class="muted"><a href="/projects/{{ project.id }}/tests/{{ case.id }}">TC-{{ case.id }}</a>, {{ run.tester }}, {{ run.started_at.strftime("%d.%m.%Y %H:%M") }} UTC</p>
 <p id="run-status">{{ t("run.status") }}: {{ badge(run_status(run)) }}</p>
 {% if not latest %}<p class="notice">{{ t("run.old") }}</p>{% endif %}

@@ -17,15 +17,19 @@
 
 | Area | Path | Notes |
 |------|------|--------|
-| App entry | `app/main.py` | `/healthz`, `/readyz`, security headers, CSRF check |
+| App entry | `app/main.py` | `/healthz`, `/readyz`, security headers, CSRF check, login-required gate |
+| Public pages | `app/routes/public.py` | `/` (landing), `/login`, `/logout`; style: `app/static/public.css`, `app/static/login.js` |
+| Auth | `app/auth.py` | Password hashing (argon2), signed session cookie |
+| Permissions | `app/permissions.py` | The one permission matrix; checked via `require()` in `app/web.py` |
+| Demo/seed data | `app/seed.py` | `python -m app.seed`, idempotent, also run by the Dockerfile CMD |
 | Dashboard | `app/routes/dashboard.py` | Icons: `app/templates/_icons.html` |
-| Projects, epics | `app/routes/projects.py` | |
+| Projects, epics, members | `app/routes/projects.py` | |
 | Requirements | `app/routes/requirements.py` | |
 | Test cases, steps | `app/routes/tests.py` | Step partial: `app/templates/_steps.html` |
 | Sprints, board | `app/routes/sprints.py` | `open_sprint` guards sprint writes |
 | Test runs, history | `app/routes/runs.py` | |
 | Status rules | `app/status.py` (pure), `app/derive.py` (rows → status) | Never stored |
-| Shared helpers | `app/web.py` | `writable_project` guards every write |
+| Shared helpers | `app/web.py` | `writable_project` guards archived writes; `require(action)` guards role-based writes |
 | Database access | `app/db.py` | Only reader of `DATABASE_URL` |
 | Config / secrets | environment only | Key names in `docs/ARCHITECTURE.md` |
 | Platform samples | `.vibehub/samples/` | Reference only — not the deployable app |

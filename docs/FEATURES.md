@@ -32,6 +32,12 @@
 | FR-22 | shipped | Derived status on requirement and sprint views, refreshed by polling | — | FR-21 | — | app/derive.py |
 | FR-23 | shipped | Live sprint board (htmx polling every 4 s) | …/board | FR-22 | — | app/routes/sprints.py |
 | FR-24 | shipped | Run history; latest run counts | …/results | FR-18 | — | app/routes/runs.py |
+| FR-25 | shipped | Public landing page | / | — | — | app/routes/public.py |
+| FR-26 | shipped | Local login / logout, signed session cookie | /login | — | — | app/auth.py, app/routes/public.py |
+| FR-27 | shipped | Per-project roles; server-enforced permission matrix + read-only UI | app/permissions.py | FR-26 | — | app/permissions.py, app/web.py |
+| FR-28 | shipped | Manage project members and their roles (manager) | …/members | FR-01, FR-26 | — | app/routes/projects.py |
+| FR-29 | shipped | Delete a requirement (business analyst) | …/requirements/{id}/delete | FR-05, FR-27 | — | app/routes/requirements.py |
+| FR-30 | shipped | Delete a test case (QA analyst) | …/tests/{id}/delete | FR-09, FR-27 | — | app/routes/tests.py |
 
 ## Status values
 

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.db import get_session
 from app.models import StepResult, TestCase, TestRun
 from app.status import STEP_RESULTS
-from app.web import clean, get_in_project, get_project, redirect, render, writable_project
+from app.web import clean, get_in_project, get_project, redirect, render, require, writable_project
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -25,6 +25,7 @@ def start_run(
     test_id: int,
     tester: str = Form(""),
     session: Session = Depends(get_session),
+    _: None = Depends(require("run.write")),
 ):
     writable_project(session, project_id)
     case = get_in_project(session, TestCase, test_id, project_id)
@@ -70,6 +71,7 @@ def set_result(
     result: str = Form(...),
     comment: str = Form(""),
     session: Session = Depends(get_session),
+    _: None = Depends(require("run.write")),
 ):
     writable_project(session, project_id)
     run = get_run(session, run_id, project_id)

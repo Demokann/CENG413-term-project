@@ -6,16 +6,20 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_session
 from app.derive import REQUIREMENT_RUNS, status_of
-from app.models import Epic, Project, Requirement, Sprint, TestCase, TestRun
+from app.models import Epic, Project, ProjectMember, Requirement, Sprint, TestCase, TestRun
 from app.status import REQUIREMENT_STATUSES
-from app.web import render
+from app.web import current_user, render
 
 router = APIRouter()
 
 
 @router.get("/dashboard")
 def dashboard(request: Request, session: Session = Depends(get_session)):
-    active = Project.archived.is_(False)
+    user = current_user(request)
+    is_member = Project.id.in_(
+        select(ProjectMember.project_id).where(ProjectMember.user_id == user.id)
+    )
+    active = Project.archived.is_(False) & is_member
 
     def count(query) -> int:
         return session.scalar(query.where(active))

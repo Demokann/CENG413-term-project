@@ -7,7 +7,7 @@
   {% for step in test_case.steps %}
     <tr>
       <td class="id">{{ step.position }}</td>
-      {% if edit_id == step.id and not project.archived %}
+      {% if edit_id == step.id and not project.archived and can("step.write") %}
       <td colspan="3">
         <form class="stacked" method="post" action="{{ base }}/{{ step.id }}" hx-post="{{ base }}/{{ step.id }}">
           <label for="action-{{ step.id }}">{{ t("step.action") }}</label>
@@ -21,7 +21,7 @@
       <td class="pre">{{ step.action }}</td>
       <td class="pre">{{ step.expected }}</td>
       <td class="actions">
-        {% if not project.archived %}
+        {% if not project.archived and can("step.write") %}
         {% for direction, symbol, off in [("up", "↑", loop.first), ("down", "↓", loop.last)] %}
         <form method="post" action="{{ base }}/{{ step.id }}/move" hx-post="{{ base }}/{{ step.id }}/move">
           <input type="hidden" name="direction" value="{{ direction }}">
@@ -38,7 +38,7 @@
   </tbody>
 </table>
 {% else %}<p>{{ t("step.none") }}</p>{% endif %}
-{% if not project.archived %}
+{% if not project.archived and can("step.write") %}
 <form class="stacked" method="post" action="{{ base }}" hx-post="{{ base }}">
   <label for="new-action">{{ t("step.action") }}</label>
   <textarea id="new-action" name="action" rows="2" required></textarea>

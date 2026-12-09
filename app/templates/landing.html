@@ -1,0 +1,53 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceBoard</title>
+  <link rel="stylesheet" href="/static/public.css">
+</head>
+<body class="public">
+  <div class="waves" aria-hidden="true"></div>
+  <header class="public-bar">
+    <a class="brand" href="/"><span class="logo">{{ icon("results") }}</span>TraceBoard</a>
+    <span class="langs"><a href="?lang=tr" lang="tr">TR</a><a href="?lang=en" lang="en">EN</a></span>
+  </header>
+  <main class="hero">
+    <div class="hero-text">
+      <p class="pill">{{ t("landing.badge") }}</p>
+      <h1>{{ t("landing.headline_prefix") }} <span class="accent">{{ t("landing.headline_accent") }}</span> {{ t("landing.headline_suffix") }}</h1>
+      <p class="subtitle">{{ t("landing.subtitle") }}</p>
+      {% if user %}
+      <a class="button primary" href="/dashboard">{{ icon("login") }}<span>{{ t("landing.cta_dashboard") }}</span></a>
+      {% else %}
+      <a class="button primary" href="/login">{{ icon("login") }}<span>{{ t("auth.login") }}</span></a>
+      {% endif %}
+    </div>
+    <div class="hero-art">
+      <svg class="illustration" viewBox="0 0 420 320" aria-hidden="true">
+        <rect class="art-card art-card-b" x="150" y="56" width="230" height="220" rx="18"/>
+        <rect class="art-card-head" x="150" y="56" width="230" height="48" rx="18"/>
+        <rect class="art-chip" x="190" y="138" width="86" height="16" rx="8"/>
+        <rect class="art-line" x="190" y="172" width="150" height="10" rx="5"/>
+        <rect class="art-line" x="190" y="196" width="110" height="10" rx="5"/>
+        <rect class="art-card art-card-a" x="20" y="36" width="200" height="256" rx="20"/>
+        <rect class="art-clip" x="78" y="16" width="86" height="36" rx="11"/>
+        <circle class="art-clip-hole" cx="121" cy="34" r="7"/>
+        <rect class="art-check-box" x="48" y="104" width="26" height="26" rx="7"/>
+        <path class="art-check-mark" d="M54 117l7 7 13-13"/>
+        <rect class="art-line" x="86" y="108" width="110" height="10" rx="5"/>
+        <rect class="art-check-box" x="48" y="156" width="26" height="26" rx="7"/>
+        <path class="art-check-mark" d="M54 169l7 7 13-13"/>
+        <rect class="art-line" x="86" y="160" width="110" height="10" rx="5"/>
+        <rect class="art-check-box-empty" x="48" y="208" width="26" height="26" rx="7"/>
+        <rect class="art-line" x="86" y="212" width="110" height="10" rx="5"/>
+        <rect class="art-card art-card-c" x="296" y="226" width="96" height="74" rx="16"/>
+        <text class="art-code" x="344" y="271" text-anchor="middle">&lt;/&gt;</text>
+        <path class="art-spark" d="M352 150l-4 14M362 158l-14 4"/>
+        <path class="art-spark" d="M30 300l-4 12M40 306l-12 4"/>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>

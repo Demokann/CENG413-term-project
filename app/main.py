@@ -2,18 +2,21 @@
 
 import logging
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app import auth
 from app.db import get_engine
 from app.i18n import STRINGS
-from app.routes import dashboard, projects, requirements, runs, sprints, tests
+from app.models import User
+from app.routes import dashboard, projects, public, requirements, runs, sprints, tests
 from app.web import render
 
 log = logging.getLogger("traceboard")
@@ -39,7 +42,7 @@ def readyz():
 
 
 def cross_site(request: Request) -> bool:
-    """Reject state-changing requests sent by another website (CSRF)."""
+    """Reject state-changing requests sent by another website (CSRF, incl. /login, /logout)."""
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return False
     fetch_site = request.headers.get("sec-fetch-site")
@@ -49,10 +52,33 @@ def cross_site(request: Request) -> bool:
     return bool(origin) and urlsplit(origin).netloc != request.headers.get("host")
 
 
+PUBLIC_PATHS = {"/", "/login", "/healthz", "/readyz"}
+
+
+def public_path(path: str) -> bool:
+    return path in PUBLIC_PATHS or path.startswith("/static/")
+
+
+def load_user(request: Request) -> User | None:
+    user_id = auth.user_id_from_request(request)
+    if user_id is None:
+        return None
+    with Session(get_engine()) as session:
+        return session.get(User, user_id)
+
+
 @app.middleware("http")
 async def security(request: Request, call_next):
     if cross_site(request):
         return PlainTextResponse("Cross-site request rejected", status_code=403)
+    request.state.user = load_user(request)
+    if request.state.user is None and not public_path(request.url.path):
+        if request.headers.get("hx-request"):
+            return PlainTextResponse("Unauthorized", status_code=401)
+        next_path = request.url.path
+        if request.url.query:
+            next_path += "?" + request.url.query
+        return RedirectResponse(f"/login?next={quote(next_path)}", status_code=303)
     response = await call_next(request)
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
@@ -83,6 +109,7 @@ async def validation_error(request: Request, _: RequestValidationError):
 
 
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+app.include_router(public.router)
 app.include_router(dashboard.router)
 app.include_router(projects.router)
 app.include_router(requirements.router)

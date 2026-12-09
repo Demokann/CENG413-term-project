@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t("nav.epics") }}</h1>
-<p>{{ project.name }}{% if not project.archived %} · <a href="/projects/{{ project.id }}/edit">{{ t("project.edit") }}</a>{% endif %}</p>
-{% if not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/epics/new">{{ t("epic.new") }}</a></p>{% endif %}
+<h1>{{ t("nav.epics") }}{% if not can("epic.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
+<p>{{ project.name }}{% if not project.archived and can("project.write") %} · <a href="/projects/{{ project.id }}/edit">{{ t("project.edit") }}</a>{% endif %}</p>
+{% if not project.archived and can("epic.write") %}<p><a class="button primary" href="/projects/{{ project.id }}/epics/new">{{ t("epic.new") }}</a></p>{% endif %}
 {% if epics %}
 <table>
   <thead><tr><th class="id">ID</th><th>{{ t("field.title") }}</th><th>{{ t("field.priority") }}</th><th>{{ t("nav.requirements") }}</th><th>{{ t("action.actions") }}</th></tr></thead>
@@ -13,7 +13,7 @@
       <td>{{ epic.title }}<div class="muted pre">{{ epic.description }}</div></td>
       <td>{{ t("priority." + epic.priority) }}</td>
       <td><a href="/projects/{{ project.id }}/requirements?epic={{ epic.id }}">{{ epic.requirements|length }}</a></td>
-      <td>{% if not project.archived %}<a href="/projects/{{ project.id }}/epics/{{ epic.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
+      <td>{% if not project.archived and can("epic.write") %}<a href="/projects/{{ project.id }}/epics/{{ epic.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

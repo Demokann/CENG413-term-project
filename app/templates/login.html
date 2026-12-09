@@ -1,0 +1,43 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceBoard &middot; {{ t("auth.login") }}</title>
+  <link rel="stylesheet" href="/static/public.css">
+  <script src="/static/login.js" defer></script>
+</head>
+<body class="public">
+  <div class="waves" aria-hidden="true"></div>
+  <main class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand"><span class="logo">{{ icon("results") }}</span>TraceBoard</div>
+      <h1>{{ t("login.heading") }}</h1>
+      <p class="subtitle">{{ t("login.subtitle") }}</p>
+      {% if error %}<p class="error">{{ t("login.error") }}</p>{% endif %}
+      <form method="post" action="/login" class="login-form">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label class="field">
+          {{ icon("mail") }}
+          <input type="email" name="email" placeholder="{{ t('field.email') }}" value="{{ email }}" autocomplete="email" required autofocus>
+        </label>
+        <label class="field">
+          {{ icon("lock") }}
+          <input type="password" name="password" id="password" placeholder="{{ t('field.password') }}" autocomplete="current-password" required>
+          <button type="button" id="toggle-password" aria-label="{{ t('login.show_password') }}" aria-pressed="false" data-show="{{ t('login.show_password') }}" data-hide="{{ t('login.hide_password') }}">
+            <span class="icon-show">{{ icon("eye") }}</span>
+            <span class="icon-hide" hidden>{{ icon("eye-off") }}</span>
+          </button>
+        </label>
+        <button class="button primary full" type="submit">{{ icon("login") }}<span>{{ t("auth.login") }}</span></button>
+      </form>
+      <p class="back-link"><a href="/">{{ icon("back") }}{{ t("login.back") }}</a></p>
+    </div>
+    <p class="demo-hint">
+      {{ t("login.demo_hint") }}:
+      {% for email, role in demo %}{{ email }} ({{ t("role." + role) }}){% if not loop.last %} &middot; {% endif %}{% endfor %}
+    </p>
+  </main>
+</body>
+</html>

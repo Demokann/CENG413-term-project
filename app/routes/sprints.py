@@ -10,7 +10,7 @@ from app.db import get_session
 from app.derive import REQUIREMENT_RUNS, status_of
 from app.models import Epic, Requirement, Sprint
 from app.status import REQUIREMENT_STATUSES
-from app.web import clean, get_in_project, get_project, redirect, render, writable_project
+from app.web import clean, get_in_project, get_project, redirect, render, require, writable_project
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -55,7 +55,12 @@ def sprint_form(request, session, project, values, error=""):
 
 
 @router.get("/sprints/new")
-def new_sprint(request: Request, project_id: int, session: Session = Depends(get_session)):
+def new_sprint(
+    request: Request,
+    project_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("sprint.write")),
+):
     return sprint_form(request, session, writable_project(session, project_id), {})
 
 
@@ -75,6 +80,7 @@ def create_sprint(
     start_date: str = Form(""),
     end_date: str = Form(""),
     session: Session = Depends(get_session),
+    _: None = Depends(require("sprint.write")),
 ):
     project = writable_project(session, project_id)
     values = {
@@ -125,6 +131,7 @@ def add_requirements(
     sprint_id: int,
     requirement_ids: list[int] = Form([]),
     session: Session = Depends(get_session),
+    _: None = Depends(require("sprint.write")),
 ):
     sprint = open_sprint(session, project_id, sprint_id)
     known = {r.id: r for r in project_requirements(session, project_id)}
@@ -142,6 +149,7 @@ def remove_requirement(
     sprint_id: int,
     requirement_id: int,
     session: Session = Depends(get_session),
+    _: None = Depends(require("sprint.write")),
 ):
     sprint = open_sprint(session, project_id, sprint_id)
     sprint.requirements = [r for r in sprint.requirements if r.id != requirement_id]
@@ -155,6 +163,7 @@ def change_state(
     sprint_id: int,
     state: str = Form(...),
     session: Session = Depends(get_session),
+    _: None = Depends(require("sprint.write")),
 ):
     sprint = open_sprint(session, project_id, sprint_id)
     if state != NEXT_STATE[sprint.state]:  # only Planned -> Active -> Closed

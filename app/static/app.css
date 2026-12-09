@@ -35,6 +35,8 @@ nav .soon small { margin-left: auto; font-size: .6875rem; }
 .topbar { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: flex-end; align-items: center;
   padding: 14px 32px 0; }
 .topbar label { color: var(--muted); }
+.topbar .who { color: var(--muted); font-size: .875rem; }
+.topbar form.inline button { padding: 4px 10px; font-size: .8125rem; }
 .langs { display: flex; gap: 10px; font-size: .8125rem; }
 main { max-width: 1160px; padding: 8px 32px 48px; }
 

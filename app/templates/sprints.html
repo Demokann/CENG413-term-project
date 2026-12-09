@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t("nav.sprints") }}</h1>
-{% if not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/sprints/new">{{ t("sprint.new") }}</a></p>{% endif %}
+<h1>{{ t("nav.sprints") }}{% if not can("sprint.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
+{% if not project.archived and can("sprint.write") %}<p><a class="button primary" href="/projects/{{ project.id }}/sprints/new">{{ t("sprint.new") }}</a></p>{% endif %}
 <table>
   <thead><tr><th>{{ t("sprint.name") }}</th><th>{{ t("sprint.state") }}</th><th>{{ t("sprint.start") }}</th><th>{{ t("sprint.end") }}</th><th>{{ t("nav.requirements") }}</th></tr></thead>
   <tbody>

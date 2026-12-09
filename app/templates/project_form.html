@@ -7,9 +7,11 @@
   <input id="name" name="name" maxlength="200" required value="{{ values.name }}">
   <label for="description">{{ t("field.description") }}</label>
   <textarea id="description" name="description" rows="3">{{ values.description }}</textarea>
-  <p><button class="primary">{{ t("action.save") }}</button> <a href="/">{{ t("action.cancel") }}</a></p>
+  <p><button class="primary">{{ t("action.save") }}</button> <a href="/projects">{{ t("action.cancel") }}</a></p>
 </form>
 {% if project %}
+<h2>{{ t("nav.members") }}</h2>
+<p><a href="/projects/{{ project.id }}/members">{{ t("members.current") }}</a></p>
 <h2>{{ t("project.archive") }}</h2>
 <form class="stacked" method="post" action="/projects/{{ project.id }}/archive">
   <label class="check"><input type="checkbox" name="confirm" value="yes" required> {{ t("project.archive_confirm") }}</label>

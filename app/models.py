@@ -4,6 +4,7 @@ from sqlalchemy import Column, ForeignKey, MetaData, String, Table, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 PRIORITIES = ("high", "medium", "low")
+ROLES = ("manager", "business_analyst", "qa_analyst")
 
 
 class Base(DeclarativeBase):
@@ -34,6 +35,30 @@ sprint_requirements = Table(
 SPRINT_STATES = ("planned", "active", "closed")
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    full_name: Mapped[str] = mapped_column(String(200))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class ProjectMember(Base):
+    __tablename__ = "project_members"
+
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    role: Mapped[str] = mapped_column(String(20))
+
+    user: Mapped[User] = relationship()
+
+
 class Project(Base):
     __tablename__ = "projects"
 
@@ -42,6 +67,10 @@ class Project(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     archived: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    members: Mapped[list[ProjectMember]] = relationship(
+        cascade="all, delete-orphan", order_by="ProjectMember.user_id"
+    )
 
 
 class Epic(Base):

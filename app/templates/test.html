@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% from "_badge.html" import badge with context %}
 {% block content %}
-<h1><span class="id">TC-{{ test_case.id }}</span> {{ test_case.title }}</h1>
-{% if not project.archived %}
+<h1><span class="id">TC-{{ test_case.id }}</span> {{ test_case.title }}{% if not can("test.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
+{% if not project.archived and can("test.write") %}
 <div class="toolbar">
   <a class="button" href="/projects/{{ project.id }}/tests/{{ test_case.id }}/edit">{{ t("action.edit") }}</a>
   <form method="post" action="/projects/{{ project.id }}/tests/{{ test_case.id }}/copy"><button>{{ t("test.copy") }}</button></form>
+  <form method="post" action="/projects/{{ project.id }}/tests/{{ test_case.id }}/delete"><button>{{ t("action.delete") }}</button></form>
 </div>
 {% endif %}
 <p>{{ t("field.status") }}: {{ badge(case_status(test_case)) }}</p>
@@ -15,7 +16,7 @@
 <h2>{{ t("step.title") }}</h2>
 {% include "_steps.html" %}
 <h2>{{ t("run.history") }}</h2>
-{% if not project.archived %}
+{% if not project.archived and can("run.write") %}
   {% if test_case.steps %}
   <form class="inline" method="post" action="/projects/{{ project.id }}/tests/{{ test_case.id }}/runs">
     <label for="tester">{{ t("run.tester") }}</label>

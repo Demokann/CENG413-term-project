@@ -22,7 +22,7 @@
       <a class="brand" href="/dashboard"><span class="logo">{{ icon("results") }}</span>TraceBoard</a>
       <nav aria-label="TraceBoard">
         {{ item("dashboard", "/dashboard", t("nav.dashboard"), path == "/dashboard") }}
-        {{ item("projects", "/", t("nav.projects"), path == "/" or path == "/projects/new" or (project and path == base ~ "/edit")) }}
+        {{ item("projects", "/projects", t("nav.projects"), path == "/projects" or path == "/projects/new" or (project and path == base ~ "/edit")) }}
         {{ item("epics", base ~ "/epics" if current else "/", t("nav.epics"), "/epics" in path) }}
         {{ item("requirements", base ~ "/requirements" if current else "/", t("nav.requirements"), "/requirements" in path) }}
         {{ item("sprints", base ~ "/sprints" if current else "/", t("nav.sprints"), "/sprints" in path) }}
@@ -43,6 +43,15 @@
             {% endfor %}
           </select>
           <button>{{ t("project.go") }}</button>
+        </form>
+        {% endif %}
+        {% if user %}
+        <span class="who">
+          {{ user.full_name }}
+          {% if member_role %}<span class="badge">{{ t("role." + member_role) }}</span>{% endif %}
+        </span>
+        <form action="/logout" method="post" class="inline">
+          <button>{{ t("nav.logout") }}</button>
         </form>
         {% endif %}
         <span class="langs"><a href="?lang=tr" lang="tr">TR</a><a href="?lang=en" lang="en">EN</a></span>

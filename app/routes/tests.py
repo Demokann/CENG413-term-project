@@ -16,6 +16,7 @@ from app.web import (
     language,
     redirect,
     render,
+    require,
     writable_project,
 )
 
@@ -86,7 +87,11 @@ def save(session: Session, test_case: TestCase, values: dict) -> None:
 
 @router.get("/new")
 def new_test(
-    request: Request, project_id: int, requirement: int = 0, session: Session = Depends(get_session)
+    request: Request,
+    project_id: int,
+    requirement: int = 0,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
 ):
     project = writable_project(session, project_id)
     return test_form(request, session, project, None, {"requirement_ids": [requirement]})
@@ -98,6 +103,7 @@ def create_test(
     project_id: int,
     values: dict = Depends(form_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
 ):
     project = writable_project(session, project_id)
     if not values["title"]:
@@ -118,7 +124,11 @@ def test_detail(
 
 @router.get("/{test_id}/edit")
 def edit_test(
-    request: Request, project_id: int, test_id: int, session: Session = Depends(get_session)
+    request: Request,
+    project_id: int,
+    test_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
 ):
     project = writable_project(session, project_id)
     test_case = get_in_project(session, TestCase, test_id, project.id)
@@ -137,6 +147,7 @@ def update_test(
     test_id: int,
     values: dict = Depends(form_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
 ):
     project = writable_project(session, project_id)
     test_case = get_in_project(session, TestCase, test_id, project.id)
@@ -146,9 +157,27 @@ def update_test(
     return redirect(f"/projects/{project.id}/tests/{test_case.id}")
 
 
+@router.post("/{test_id}/delete")
+def delete_test(
+    project_id: int,
+    test_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
+):
+    project = writable_project(session, project_id)
+    test_case = get_in_project(session, TestCase, test_id, project.id)
+    session.delete(test_case)
+    session.commit()
+    return redirect(f"/projects/{project.id}/tests")
+
+
 @router.post("/{test_id}/copy")
 def copy_test(
-    request: Request, project_id: int, test_id: int, session: Session = Depends(get_session)
+    request: Request,
+    project_id: int,
+    test_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("test.write")),
 ):
     project = writable_project(session, project_id)
     source = get_in_project(session, TestCase, test_id, project.id)
@@ -226,6 +255,7 @@ def add_step(
     test_id: int,
     values: dict = Depends(step_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("step.write")),
 ):
     test_case = writable_case(session, project_id, test_id)
     test_case.steps.append(TestStep(position=len(test_case.steps) + 1, **values))
@@ -241,6 +271,7 @@ def update_step(
     step_id: int,
     values: dict = Depends(step_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("step.write")),
 ):
     test_case = writable_case(session, project_id, test_id)
     step = find_step(test_case, step_id)
@@ -256,6 +287,7 @@ def delete_step(
     test_id: int,
     step_id: int,
     session: Session = Depends(get_session),
+    _: None = Depends(require("step.write")),
 ):
     test_case = writable_case(session, project_id, test_id)
     test_case.steps.remove(find_step(test_case, step_id))
@@ -272,6 +304,7 @@ def move_step(
     step_id: int,
     direction: Literal["up", "down"] = Form(...),
     session: Session = Depends(get_session),
+    _: None = Depends(require("step.write")),
 ):
     test_case = writable_case(session, project_id, test_id)
     ordered = list(test_case.steps)

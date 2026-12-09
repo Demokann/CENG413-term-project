@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_badge.html" import badge with context %}
 {% block content %}
-<h1>{{ t("nav.requirements") }}</h1>
+<h1>{{ t("nav.requirements") }}{% if not can("requirement.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
 {% if not epics %}<p>{{ t("epic.first") }} <a href="/projects/{{ project.id }}/epics">{{ t("nav.epics") }}</a></p>
-{% elif not project.archived %}<p><a class="button primary" href="/projects/{{ project.id }}/requirements/new">{{ t("req.new") }}</a></p>{% endif %}
+{% elif not project.archived and can("requirement.write") %}<p><a class="button primary" href="/projects/{{ project.id }}/requirements/new">{{ t("req.new") }}</a></p>{% endif %}
 <form class="filters" method="get">
   <div><label for="epic">{{ t("epic") }}</label>
     <select id="epic" name="epic">

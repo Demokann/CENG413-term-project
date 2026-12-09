@@ -25,14 +25,17 @@ probes, lost data, or duplicate side effects after a deploy.
 - **Dependencies:** commit the lock file; the Dockerfile installs exactly what it pins.
   Every build then gets the same versions, and VibeHub can show the full dependency tree
   (direct and transitive) of what runs — without one, versions drift between builds.
-- **Login:** browser sign-in goes through the VibeHub login proxy (`VK_*` env) — no
-  hand-written OAuth / MSAL flow. Do not set platform-reserved env names yourself.
+- **Login:** by the vibe-coder's explicit decision (`docs/DECISIONS.md`), this app does **not**
+  use the VibeHub login proxy — it has its own local email/password accounts (argon2 hashes,
+  signed session cookie via `SESSION_SECRET`). Do not set platform-reserved `VK_*` env names.
 - **Portability:** drive every integration through env so the app also starts off
   VibeHub (feature off or local fallback when a capability is absent).
 
 ## Project — must
 
 - Every write goes through `writable_project` (archived projects are read-only)
+- Every write also goes through `require(action)` (`app/web.py`), checked against the single
+  permission matrix in `app/permissions.py` — a forbidden role gets 403
 - Rows are looked up within their project (no cross-project access by id)
 - Status derivation stays in pure functions (`app/status.py`); status is never stored
 - Live updates use htmx polling; no in-memory state or pub/sub

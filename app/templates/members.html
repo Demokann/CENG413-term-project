@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t("nav.members") }}</h1>
+<p>{{ project.name }} &middot; <a href="/projects/{{ project.id }}/edit">{{ t("project.edit") }}</a></p>
+<h2>{{ t("members.current") }}</h2>
+<table>
+  <thead><tr><th>{{ t("members.user") }}</th><th>{{ t("members.role") }}</th><th>{{ t("action.actions") }}</th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td>{{ m.user.full_name }}<div class="muted">{{ m.user.email }}</div></td>
+      <td>{{ t("role." + m.role) }}</td>
+      <td>
+        <form class="inline" method="post" action="/projects/{{ project.id }}/members/{{ m.user_id }}/remove">
+          <button>{{ t("members.remove") }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if available_users %}
+<h2>{{ t("members.add") }}</h2>
+<form class="stacked" method="post" action="/projects/{{ project.id }}/members">
+  <label for="user_id">{{ t("members.user") }}</label>
+  <select id="user_id" name="user_id" required>
+    {% for u in available_users %}<option value="{{ u.id }}">{{ u.full_name }} ({{ u.email }})</option>{% endfor %}
+  </select>
+  <label for="role">{{ t("members.role") }}</label>
+  <select id="role" name="role" required>
+    {% for r in roles %}<option value="{{ r }}">{{ t("role." + r) }}</option>{% endfor %}
+  </select>
+  <p><button class="primary">{{ t("members.add") }}</button></p>
+</form>
+{% else %}
+<p class="muted">{{ t("members.none_available") }}</p>
+{% endif %}
+{% endblock %}

@@ -15,6 +15,7 @@ from app.web import (
     get_project,
     redirect,
     render,
+    require,
     writable_project,
 )
 
@@ -111,7 +112,11 @@ def form_values(
 
 @router.get("/new")
 def new_requirement(
-    request: Request, project_id: int, epic: int = 0, session: Session = Depends(get_session)
+    request: Request,
+    project_id: int,
+    epic: int = 0,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("requirement.write")),
 ):
     project = writable_project(session, project_id)
     values = {"epic_id": epic, "priority": "medium"}
@@ -124,6 +129,7 @@ def create_requirement(
     project_id: int,
     values: dict = Depends(form_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("requirement.write")),
 ):
     project = writable_project(session, project_id)
     get_in_project(session, Epic, values["epic_id"], project.id)
@@ -146,7 +152,11 @@ def requirement_detail(
 
 @router.get("/{requirement_id}/edit")
 def edit_requirement(
-    request: Request, project_id: int, requirement_id: int, session: Session = Depends(get_session)
+    request: Request,
+    project_id: int,
+    requirement_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("requirement.write")),
 ):
     project = writable_project(session, project_id)
     requirement = get_requirement(session, requirement_id, project.id)
@@ -162,6 +172,7 @@ def update_requirement(
     requirement_id: int,
     values: dict = Depends(form_values),
     session: Session = Depends(get_session),
+    _: None = Depends(require("requirement.write")),
 ):
     project = writable_project(session, project_id)
     requirement = get_requirement(session, requirement_id, project.id)
@@ -172,3 +183,17 @@ def update_requirement(
         setattr(requirement, key, value)
     session.commit()
     return redirect(f"/projects/{project.id}/requirements/{requirement.id}")
+
+
+@router.post("/{requirement_id}/delete")
+def delete_requirement(
+    project_id: int,
+    requirement_id: int,
+    session: Session = Depends(get_session),
+    _: None = Depends(require("requirement.write")),
+):
+    writable_project(session, project_id)
+    requirement = get_requirement(session, requirement_id, project_id)
+    session.delete(requirement)
+    session.commit()
+    return redirect(f"/projects/{project_id}/requirements")

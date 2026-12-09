@@ -4,6 +4,22 @@
 > a storage model, a library over the platform default, or anything a later session
 > could undo by accident. Supersede old entries instead of stacking essays.
 
+### 2026-12-09 — Local email/password login, not the VibeHub login proxy
+
+- **Context:** course evaluation needs fixed demo accounts graders can log into directly, and
+  roles are per-project (manager / business analyst / QA analyst) — not something the platform's
+  SSO identity models. Confirmed explicitly with the vibe-coder (this departs from the usual
+  VibeHub convention of routing browser login through its platform proxy).
+- **Decision:** `users` table (argon2-cffi password hashes), a small HMAC-signed session cookie
+  (`SESSION_SECRET`, stdlib `hmac`/`hashlib`, no new session library), `project_members` table for
+  per-project roles. A single permission matrix (`app/permissions.py`) is checked by one
+  dependency (`app/web.py`'s `require(action)`) on every write route.
+- **Consequences:** this app does not integrate with VibeHub's `VK_AUTH_*` SSO proxy; login is
+  fully local. CSRF is still covered by the existing `Sec-Fetch-Site`/`Origin` middleware check
+  (applies to every POST, including `/login` and `/logout`) — no separate per-form CSRF token was
+  added. Supersedes "No login in the first release" below.
+- **Status:** accepted
+
 ### 2026-12-08 — Runs keep a copy of the steps
 
 - **Context:** steps can be edited or deleted after a run.
@@ -30,7 +46,7 @@
 - **Context:** roles are optional and the first deploy must work without SSO.
 - **Decision:** no authentication; CSRF is blocked by checking `Sec-Fetch-Site` / `Origin`.
 - **Consequences:** anyone who reaches the URL can edit data.
-- **Status:** accepted
+- **Status:** superseded by "Local email/password login, not the VibeHub login proxy" (2026-12-09)
 
 ### 2026-12-08 — Tests run on SQLite locally, PostgreSQL in CI
 

@@ -2,8 +2,8 @@
 {% from "_badge.html" import badge with context %}
 {% block content %}
 {% set url = "/projects/%d/sprints/%d" % (project.id, sprint.id) %}
-{% set open = sprint.state != "closed" and not project.archived %}
-<h1>{{ sprint.name }}</h1>
+{% set open = sprint.state != "closed" and not project.archived and can("sprint.write") %}
+<h1>{{ sprint.name }}{% if not can("sprint.write") %} <span class="badge">{{ t("ui.readonly") }} &middot; {{ t("role." + member_role) if member_role else "" }}</span>{% endif %}</h1>
 <p class="muted">{{ t("state." + sprint.state) }}, {{ sprint.start_date.strftime("%d.%m.%Y") }} - {{ sprint.end_date.strftime("%d.%m.%Y") }}</p>
 <p class="pre">{{ sprint.goal }}</p>
 <div class="toolbar">

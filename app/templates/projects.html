@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ t("nav.projects") }}</h1>
+<h1>{{ t("nav.projects") }}{% if not can_create_project %} <span class="badge">{{ t("ui.readonly") }}</span>{% endif %}</h1>
 <p class="muted">{{ t("app.tagline") }}</p>
 <p class="toolbar">
-  <a class="button primary" href="/projects/new">{{ t("project.new") }}</a>
-  {% if show_archived %}<a href="/">{{ t("project.hide_archived") }}</a>
-  {% else %}<a href="/?archived=true">{{ t("project.show_archived") }}</a>{% endif %}
+  {% if can_create_project %}<a class="button primary" href="/projects/new">{{ t("project.new") }}</a>{% endif %}
+  {% if show_archived %}<a href="/projects">{{ t("project.hide_archived") }}</a>
+  {% else %}<a href="/projects?archived=true">{{ t("project.show_archived") }}</a>{% endif %}
 </p>
 {% if projects %}
 <table>
@@ -15,7 +15,7 @@
     <tr>
       <td><a href="/projects/{{ p.id }}/epics">{{ p.name }}</a>{% if p.archived %} <span class="badge">{{ t("project.archived") }}</span>{% endif %}</td>
       <td>{{ p.description }}</td>
-      <td>{% if not p.archived %}<a href="/projects/{{ p.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
+      <td>{% if not p.archived and roles.get(p.id) == "manager" %}<a href="/projects/{{ p.id }}/edit">{{ t("action.edit") }}</a>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app import db
 from app.derive import status_of
 from app.models import Requirement, Sprint, TestRun
+from tests.conftest import BA_EMAIL, MANAGER_EMAIL, QA_EMAIL, login, seed_project
 
 DATES = {"start_date": "2026-12-01", "end_date": "2026-12-14"}
 
@@ -14,21 +15,26 @@ def post(client, url, **data):
 
 
 def setup(client):
-    post(client, "/projects", name="Demo")
-    post(client, "/projects/1/epics", title="Login", priority="high")
+    """Project 1, seeded through a sprint, ending with the manager logged in."""
+    project_id = seed_project()
+    login(client, MANAGER_EMAIL)
+    post(client, f"/projects/{project_id}/epics", title="Login", priority="high")
+    login(client, BA_EMAIL)
     post(
         client,
-        "/projects/1/requirements",
+        f"/projects/{project_id}/requirements",
         epic_id=1,
         title="Sign in",
         acceptance_criteria="ok",
         priority="high",
     )
-    post(client, "/projects/1/tests", title="Happy path", requirement_ids=[1])
-    post(client, "/projects/1/tests/1/steps", action="open", expected="form")
-    post(client, "/projects/1/tests/1/steps", action="submit", expected="home")
-    post(client, "/projects/1/sprints", name="Sprint 1", **DATES)
-    post(client, "/projects/1/sprints/1/requirements", requirement_ids=[1])
+    login(client, QA_EMAIL)
+    post(client, f"/projects/{project_id}/tests", title="Happy path", requirement_ids=[1])
+    post(client, f"/projects/{project_id}/tests/1/steps", action="open", expected="form")
+    post(client, f"/projects/{project_id}/tests/1/steps", action="submit", expected="home")
+    login(client, MANAGER_EMAIL)
+    post(client, f"/projects/{project_id}/sprints", name="Sprint 1", **DATES)
+    post(client, f"/projects/{project_id}/sprints/1/requirements", requirement_ids=[1])
 
 
 def current_status():
@@ -55,6 +61,7 @@ def set_result(client, run_id, index, value):
 def test_demo_scenario_updates_the_board(client):
     setup(client)
     assert "REQ-1" in column(client, "waiting")
+    login(client, QA_EMAIL)
     assert post(client, "/projects/1/tests/1/runs", tester="Ada").status_code == 303
     set_result(client, 1, 0, "failed")
     assert "REQ-1" in column(client, "failed")
@@ -70,6 +77,7 @@ def test_demo_scenario_updates_the_board(client):
 
 def test_history_is_kept_and_old_runs_are_read_only(client):
     setup(client)
+    login(client, QA_EMAIL)
     post(client, "/projects/1/tests/1/runs", tester="Ada")
     post(client, "/projects/1/tests/1/steps/1", action="changed", expected="x")
     post(client, "/projects/1/tests/1/runs", tester="Grace")
@@ -82,6 +90,7 @@ def test_history_is_kept_and_old_runs_are_read_only(client):
 
 def test_run_needs_a_tester_and_steps(client):
     setup(client)
+    login(client, QA_EMAIL)
     assert post(client, "/projects/1/tests/1/runs", tester=" ").status_code == 422
     post(client, "/projects/1/tests", title="empty")
     assert post(client, "/projects/1/tests/2/runs", tester="Ada").status_code == 422
@@ -89,6 +98,7 @@ def test_run_needs_a_tester_and_steps(client):
 
 def test_invalid_result_is_rejected(client):
     setup(client)
+    login(client, QA_EMAIL)
     post(client, "/projects/1/tests/1/runs", tester="Ada")
     assert set_result(client, 1, 0, "great").status_code == 422
 
@@ -125,6 +135,7 @@ def test_remove_and_filter_by_sprint_and_status(client):
 
 def test_new_pages_render(client):
     setup(client)
+    login(client, QA_EMAIL)
     post(client, "/projects/1/tests/1/runs", tester="Ada")
     for url in (
         "/dashboard",
@@ -137,13 +148,19 @@ def test_new_pages_render(client):
         "/projects/1/tests/1",
         "/projects/1/requirements/1",
     ):
+        if url == "/projects/1/sprints/new":
+            login(client, MANAGER_EMAIL)
         assert client.get(url).status_code == 200, url
 
 
 def test_archived_project_blocks_execution(client):
     setup(client)
+    login(client, QA_EMAIL)
     post(client, "/projects/1/tests/1/runs", tester="Ada")
+    login(client, MANAGER_EMAIL)
     post(client, "/projects/1/archive", confirm="yes")
+    login(client, QA_EMAIL)
     assert post(client, "/projects/1/tests/1/runs", tester="Ada").status_code == 409
     assert set_result(client, 1, 0, "passed").status_code == 409
+    login(client, MANAGER_EMAIL)
     assert post(client, "/projects/1/sprints", name="x", **DATES).status_code == 409

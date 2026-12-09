@@ -15,6 +15,26 @@ Traceability chain: project → epic → requirement → test case → step → 
 - **Business analyst:** writes functional requirements under each epic with acceptance criteria.
 - **QA analyst:** writes test cases linked to requirements, adds ordered steps, runs tests.
 
+## Login and roles
+
+- Local email/password accounts (no account self-registration); roles are per project, one of
+  manager, business analyst or QA analyst, assigned by a project's manager.
+- Every logged-in member sees every screen with the same design; a screen outside their role is
+  read-only (a "Read only" badge next to the title, controls hidden, data never hidden).
+- A forbidden write is rejected on the server (403), not just hidden in the UI.
+- Creating a new project needs being a manager on at least one existing project already; the
+  creator becomes that new project's manager.
+
+### Demo accounts (course evaluation only)
+
+All three share the `DEMO_PASSWORD` value set on the deployment.
+
+| Email | Role | Can edit |
+|-------|------|----------|
+| `pm@traceboard.demo` | Manager | Project (edit, archive, members), epics, sprints |
+| `ba@traceboard.demo` | Business analyst | Functional requirements and acceptance criteria |
+| `qa@traceboard.demo` | QA analyst | Test cases, steps, test runs and step results |
+
 ## Rules (agreed with the vibe-coder)
 
 - **Archive:** archived projects are read-only and hidden by default.
@@ -32,4 +52,4 @@ Traceability chain: project → epic → requirement → test case → step → 
 
 ## Out of scope (for now)
 
-- Login and roles, evidence attachments, AI features (optional, after the required features).
+- Evidence attachments, AI features (optional, after the required features).
